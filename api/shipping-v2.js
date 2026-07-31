@@ -48,9 +48,10 @@ module.exports = async (req, res) => {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const { storeId } = req.query;
+  // Ecwid Custom Shipping posts storeId in the body; query param also supported.
+  const storeId = String(req.query.storeId || req.body?.storeId || "").trim();
   if (!storeId) {
-    console.error("Missing storeId in query params");
+    console.error("Missing storeId in query/body");
     return res.status(200).json({ id: req.body?.id, shippingOptions: [] });
   }
 

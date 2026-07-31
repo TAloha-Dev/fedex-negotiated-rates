@@ -317,8 +317,14 @@
 
   <script>
     var accountAuthToken = null;
-    var storeId = 'store-' + Date.now();
     var accountData = {};
+
+    // Ecwid iframe / install passes store_id; fall back only for local demos.
+    function resolveStoreId() {
+      var params = new URLSearchParams(window.location.search);
+      return params.get('store_id') || params.get('storeId') || ('store-' + Date.now());
+    }
+    var storeId = resolveStoreId();
 
     var FEDEX_SUPPORT_MSG = 'We are unable to process this request. Please try again later or call FedEx Customer Service and ask for technical support.';
 
@@ -583,7 +589,11 @@
       var eulaAccepted = localStorage.getItem('ta_fedex_eula_accepted');
       var eulaVersion = localStorage.getItem('ta_fedex_eula_version');
       if (!eulaAccepted || eulaVersion !== 'v4_202406') {
-        window.location.href = '/eula.html';
+        var params = new URLSearchParams(window.location.search);
+        var sid = params.get('store_id') || params.get('storeId') || '';
+        var eulaUrl = '/eula.html';
+        if (sid) eulaUrl += '?store_id=' + encodeURIComponent(sid);
+        window.location.href = eulaUrl;
       }
     });
   </script>

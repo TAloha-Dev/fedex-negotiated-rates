@@ -295,7 +295,11 @@
       if (!acceptCheckbox.checked) return;
       localStorage.setItem('ta_fedex_eula_accepted', new Date().toISOString());
       localStorage.setItem('ta_fedex_eula_version', 'v4_202406');
-      window.location.href = '/settings.html';
+      var params = new URLSearchParams(window.location.search);
+      var storeId = params.get('store_id') || params.get('storeId') || '';
+      var next = '/settings.html';
+      if (storeId) next += '?store_id=' + encodeURIComponent(storeId);
+      window.location.href = next;
     }
   </script>
 </body>
