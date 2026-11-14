@@ -21,7 +21,11 @@ async function main() {
   await page.goto(`${BASE}/settings.html`, { waitUntil: 'networkidle' });
   await waitForFedExLogo(page);
 
-  await page.fill('#accountNumber', '');
+  const swedenAccount = String(process.env.FEDEX_TEST_ACCOUNT_NUMBER_SE || '').trim();
+  if (!swedenAccount) {
+    throw new Error('Set FEDEX_TEST_ACCOUNT_NUMBER_SE in .env or the environment (sandbox/test account, not live billing).');
+  }
+  await page.fill('#accountNumber', swedenAccount);
   await page.fill('#customerName', 'TAloha Sweden Bypass');
   await page.fill('#street', 'HAGAGATAN 1, VI');
   await page.fill('#city', 'STOCKHOLM');
