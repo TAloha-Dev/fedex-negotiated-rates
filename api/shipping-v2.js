@@ -17,6 +17,9 @@ const ALLOWED_SERVICES = new Set([
   "FIRST_OVERNIGHT",
 ]);
 
+// Cook Kwee's (43389186) ships FedEx 2nd Day only — Phase 1 behavior.
+const SECOND_DAY_ONLY_STORES = new Set(["43389186"]);
+
 const SERVICE_NAMES = {
   FEDEX_GROUND:         "FedEx Ground",
   GROUND_HOME_DELIVERY: "FedEx Home Delivery",
@@ -154,6 +157,7 @@ module.exports = async (req, res) => {
 
     for (const detail of rateDetails) {
       if (!ALLOWED_SERVICES.has(detail.serviceType)) continue;
+      if (SECOND_DAY_ONLY_STORES.has(storeId) && detail.serviceType !== "FEDEX_2_DAY") continue;
 
       const ratedShipment = detail.ratedShipmentDetails?.[0];
       if (!ratedShipment) continue;
