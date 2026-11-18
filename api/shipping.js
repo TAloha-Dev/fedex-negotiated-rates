@@ -48,6 +48,29 @@ function formatServiceName(serviceType) {
   return SERVICE_NAMES[serviceType] || serviceType;
 }
 
+// Ecwid Custom Shipping drops options that omit description or send
+// transitDays as a number. Fulfilment type must use British spelling.
+function toEcwidShippingOption(detail, ratedShipment) {
+  const rate = parseFloat(ratedShipment.totalNetCharge);
+  if (!Number.isFinite(rate)) return null;
+
+  const daysRaw = detail.commit?.transitDays;
+  const transit = daysRaw != null && daysRaw !== "" ? String(daysRaw) : "2";
+  const dayCount = parseInt(transit, 10);
+  const description =
+    Number.isFinite(dayCount) && dayCount === 1
+      ? "1 business day"
+      : `${transit} business days`;
+
+  return {
+    title: formatServiceName(detail.serviceType),
+    rate,
+    transitDays: transit,
+    description,
+    fulfilmentType: "SHIPPING",
+  };
+}
+
 // ─── Address Validation ────────────────────────────────────────────────────────
 function isCompleteAddress(address) {
   return (
@@ -151,12 +174,8 @@ module.exports = async (req, res) => {
       const ratedShipment = detail.ratedShipmentDetails?.[0];
       if (!ratedShipment) continue;
 
-      shippingOptions.push({
-        title: formatServiceName(detail.serviceType),
-        fulfillmentType: "shipping",
-        rate: parseFloat(ratedShipment.totalNetCharge),
-        transitDays: detail.commit?.transitDays || 2,
-      });
+      const option = toEcwidShippingOption(detail, ratedShipment);
+      if (option) shippingOptions.push(option);
     }
 
     console.log("Shipping options returned:", JSON.stringify(shippingOptions));
